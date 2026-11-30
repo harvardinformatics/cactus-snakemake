@@ -1,0 +1,219 @@
+---
+title: "TITLE: the question this notebook answers"
+subtitle: "One line on scope or status (e.g. exploratory draft for co-authors)"
+author: "AUTHOR"
+date: "Rendered `r format(Sys.Date(), '%d %b %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: false
+    theme: flatly
+    code_folding: hide
+    df_print: kable
+    self_contained: true
+header-includes:
+  - |
+      <style>
+        .main-container { max-width: 1900px !important; width: 98% !important; }
+        @media (min-width: 1200px) {
+          .tocify { width: 280px !important; left: 15px !important; }
+          .toc-content { margin-left: 310px !important; max-width: none !important; }
+        }
+      </style>
+---
+
+<!--
+NOTEBOOK TEMPLATE (wide page, sticky table of contents on the left)
+
+How to use:
+  1. Copy this file and rename it.
+  2. Fill in the YAML title/subtitle/author.
+  3. Replace every block marked "EXAMPLE" (they use R's built-in `iris` data only so the template
+     renders as-is). Delete this comment when done.
+  4. Render:  Rscript -e "rmarkdown::render('notebook-template.Rmd')"
+
+Layout notes:
+  - The style is set twice on purpose. The YAML `header-includes` block is dropped from the HTML
+    by the default rmarkdown template; the `page-style` chunk below lands in the body, after the
+    table-of-contents CSS, so it is the one that takes effect. Keep both: edit them together.
+  - Below 1,200 px window width the TOC falls back to the default (stacked) layout.
+  - Callout boxes: wrap text in a fenced div, e.g.
+        ::: {.reading}
+        **How to read this.** ...
+        :::
+    Classes: .reading (interpretation), .defs (definitions), .note (side remarks), .warn (caveats).
+  - Inline numbers: format them as text (sprintf("%.2g", x), fmtn(x)); knitr's default inline
+    formatting prints small numbers as "2.7^{-87}" in HTML.
+
+Conventions this template encourages:
+  - Every plot or table is followed by a plain-language "How to read this" box.
+  - Filters, assumptions, categories/bins and their thresholds are stated in words AND as the
+    technical rule (the code-level definition), in the Definitions section.
+  - Inputs are listed with path, size, md5 and modification time (Reproducibility section).
+  - Missing inputs stop the render (`must()`); nothing falls back silently.
+-->
+
+```{r page-style, echo=FALSE, results='asis'}
+cat('<style>
+  div.main-container { max-width: 1900px !important; width: 98% !important; }
+  @media (min-width: 1200px) {
+    .tocify { width: 280px !important; left: 15px !important; }
+    .toc-content { margin-left: 310px !important; max-width: none !important; }
+  }
+  img { display: block; margin: 0 auto; max-width: 100%; }
+  .figure { text-align: center; }
+  p.caption { text-align: center; }
+  table { margin-left: 0 !important; }
+  .reading, .defs, .note, .warn { padding: 8px 14px; margin: 10px 0 16px; border-radius: 4px; line-height: 1.5; }
+  .reading { background: #eef3f6; border-left: 5px solid #2c3e50; }
+  .defs    { background: #f4f1fb; border-left: 5px solid #6a51a3; }
+  .note    { background: #f6f6f6; border-left: 5px solid #999999; }
+  .warn    { background: #fdf3e7; border-left: 5px solid #d55e00; }
+  .reading p:last-child, .defs p:last-child, .note p:last-child, .warn p:last-child { margin-bottom: 0; }
+</style>')
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 10, fig.height = 5, dpi = 110, fig.align = "center")
+suppressPackageStartupMessages({ library(tidyverse); library(knitr) })
+options(knitr.kable.NA = "")
+
+# ---- paths: set these for the project (relative paths resolve from this file's folder) ----
+# DATA_DIR <- "path/to/data"
+
+# ---- helpers ----
+must <- function(f) { if (!file.exists(f)) stop("missing input: ", f); f }   # stop, never fall back
+fmtn <- function(x, d = 0) format(round(x, d), big.mark = ",", nsmall = d, trim = TRUE)
+kt   <- function(df, caption = NULL, digits = 3) kable(df, caption = caption, digits = digits,
+                                                       format.args = list(big.mark = ","))
+input_info <- function(paths) tibble(
+  path = paths, bytes = file.size(paths), md5 = unname(tools::md5sum(paths)),
+  modified = format(file.mtime(paths), "%Y-%m-%d %H:%M"))
+
+# Okabe-Ito colour-blind-safe palette, in a fixed order
+OKABE <- c(orange = "#E69F00", sky = "#56B4E9", green = "#009E73", yellow = "#F0E442",
+           blue = "#0072B2", vermillion = "#D55E00", purple = "#CC79A7", black = "#000000")
+theme_set(theme_bw(base_size = 12))
+```
+
+# Purpose and how to read this notebook
+
+**Question.** State the question in one or two sentences.
+
+**What is here.** One line per section, e.g.:
+
+1. Definitions, data and filtering: what goes in and what is removed.
+2. Results: one subsection per analysis, each followed by a plain-language reading.
+3. Summary: what the results mean, and what is not established.
+
+::: {.note}
+**Status.** Exploratory / draft / final; the date of the data snapshot; anything a reader should know before reading on.
+:::
+
+# Definitions, data and filtering
+
+## Terms
+
+::: {.defs}
+**Term 1.** Plain-language meaning. *Technical:* the exact rule in the code (column, threshold, function).
+
+**Term 2.** Plain-language meaning. *Technical:* ...
+:::
+
+## Inputs
+
+```{r inputs}
+# EXAMPLE: replace with the real input files, e.g.
+# inputs <- c(must(file.path(DATA_DIR, "table.csv")), must(file.path(DATA_DIR, "tree.tre")))
+# dat <- read_csv(inputs[1], show_col_types = FALSE)
+dat <- as_tibble(datasets::iris)        # EXAMPLE placeholder data (R built-in)
+```
+
+Rows: `r fmtn(nrow(dat))`. Describe where each input comes from (source, version, date) and what one row is.
+
+## Filters and categories
+
+```{r filters}
+# EXAMPLE: each filter as an explicit step, with its count recorded
+steps <- list()
+steps[["all rows"]] <- nrow(dat)
+dat_f <- dat %>% filter(Sepal.Length >= 4.5)                   # EXAMPLE filter
+steps[["Sepal.Length >= 4.5"]] <- nrow(dat_f)
+dat_f <- dat_f %>% mutate(size_class = cut(Petal.Length, breaks = c(0, 2, 5, Inf),
+                                           labels = c("small", "medium", "large"), right = FALSE))
+tibble(step = names(steps), rows = unlist(steps)) %>% mutate(removed = lag(rows) - rows) %>%
+  kt(caption = "Rows kept after each filter")
+```
+
+::: {.defs}
+**Filters.** *Plain:* list each filter and why it is applied. *Technical:* `Sepal.Length >= 4.5` (EXAMPLE).
+
+**Categories / bins.** *Plain:* how observations are grouped. *Technical:* `size_class` = `Petal.Length` in
+[0, 2) small, [2, 5) medium, [5, ∞) large (`cut(..., right = FALSE)`) (EXAMPLE).
+
+**Assumptions.** List anything the analysis takes as given (independence, a fixed tree, label meaning, ...).
+:::
+
+# Results
+
+## Analysis 1: short descriptive title
+
+```{r analysis-1}
+# EXAMPLE plot
+ggplot(dat_f, aes(Sepal.Length, Petal.Length, colour = Species)) +
+  geom_point(size = 2, alpha = 0.8) +
+  scale_colour_manual(values = unname(OKABE[c("blue", "vermillion", "green")])) +
+  labs(x = "Sepal length (cm)", y = "Petal length (cm)", colour = NULL)
+```
+
+::: {.reading}
+**How to read this.** What each axis, colour and mark means; what pattern to look for; what a null or "no
+effect" result would look like. Then the plain-language reading of what is actually seen.
+:::
+
+## Analysis 2: short descriptive title
+
+```{r analysis-2}
+# EXAMPLE table + test
+dat_f %>% group_by(Species) %>%
+  summarise(n = n(), mean_petal = mean(Petal.Length), sd_petal = sd(Petal.Length), .groups = "drop") %>%
+  kt(caption = "Petal length by species (EXAMPLE)")
+fit <- aov(Petal.Length ~ Species, data = dat_f)
+p_val <- summary(fit)[[1]][["Pr(>F)"]][1]
+```
+
+::: {.reading}
+**How to read this.** Name the test, the null hypothesis and what the statistic measures (EXAMPLE: one-way
+ANOVA of petal length on species, p = `r sprintf("%.2g", p_val)`). State the effect size in the units of the data,
+not only the p-value.
+:::
+
+::: {.warn}
+**Caveats.** Anything that limits the result (sample size, non-independence, multiple testing, data gaps).
+:::
+
+# Summary
+
+- **Main result:** one sentence.
+- **Robust to:** checks that did not change the answer.
+- **Not established:** what this notebook does not show, and what would be needed to show it.
+
+# Reproducibility
+
+```{r repro-inputs}
+# EXAMPLE: list the real input files here
+# input_info(inputs) %>% kt(caption = "Input files")
+```
+
+**Render command:** `Rscript -e "rmarkdown::render('notebook-template.Rmd')"` (replace with this file's path).
+
+<details><summary>Session info</summary>
+
+```{r session-info, echo = FALSE}
+sessionInfo()
+```
+
+</details>

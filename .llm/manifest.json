@@ -1,0 +1,13 @@
+{
+  "_comment": "Written by gwct.github.io/etc/llm/agents_init.py to record the shipped files it last wrote. Do not edit.",
+  "files": {
+    ".codex/rules/shared.rules": {
+      "block": "core",
+      "sha256": "6e98ba50198b"
+    },
+    ".llm/templates/notebook-template.Rmd": {
+      "block": "reporting",
+      "sha256": "00a20f1bd7bd"
+    }
+  }
+}
