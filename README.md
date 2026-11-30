@@ -84,6 +84,8 @@ Every run, including each cluster job, reads that manifest instead of repeating 
 - prep hasn't been run for the output directory yet. The error gives the command to run.
 - the config or input files that prep depended on have changed since (for example the tree in `input_file`, `cactus_path`, or where a new genome goes), or a file prep wrote has been changed. The error lists what changed.
 
+Prep also checks how each input genome is masked: every genome in `input_file` for `align`, and the new genome for `add-genome`, `replace-genome` and `add-outgroup` (`minigraph` genomes are not checked). It reports the percentage of each genome that is lowercase (soft-masked) and N, records the numbers in the manifest, and warns about any genome with less than 1% lowercase, which looks unmasked, or more than 25% N, which may be hard-masked. Cactus expects soft-masked genomes. These are warnings only: the numbers can't tell whether a genome's masking is complete. Prep reads every genome in full to do this, up to 8 at a time in parallel (fewer if fewer CPUs are available), so with many large genomes it can take several minutes. When prep is already up to date, it repeats the numbers recorded in the manifest instead of reading the genomes again, so edits made to a genome file since then aren't reflected.
+
 If a change is intended, prep again with `--force`. Files already in the output directory were made from the earlier prep and are not deleted, so for anything that changes the tree, a new output directory is usually the safer choice.
 
 ### GPU
