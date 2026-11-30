@@ -239,6 +239,9 @@ cmd_check() {
         exit 1
     fi
 
+    init_conda_context
+    # After the argument check, as in prep and run, so a bad argument is reported even without conda
+
     local status
     local rc=0
     status="$(describe_env_status)"
@@ -689,7 +692,6 @@ case "$subcommand" in
         cmd_update "$@"
         ;;
     check)
-        init_conda_context
         cmd_check "$@"
         ;;
     prep)
